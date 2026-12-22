@@ -1,23 +1,14 @@
-![Nasriddin Shonazarov — PHP and Laravel developer from Uzbekistan](./profile.svg)
+<img width="100%" src="https://github.com/ShonazarovUz/ShonazarovUz/raw/d521a6a1637c4f9baa908a1e331540156b7e5ade/profile.svg" alt="Nasriddin Shonazarov • @ShonazarovUz" />
 
-I build web apps and Telegram bots for education centers. My focus is on the work that happens between lessons, from enrolling students to tracking payments.
+<br/>
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=js,go,java,cpp,cs,c,html,css&amp;theme=dark" alt="JavaScript, Go, Java, C++, C#, C, HTML, CSS" />
+</p>
 
-## Tolovchi.uz
-
-**One class, two views.** Students sign up through Telegram. Staff manage groups, attendance and payments in a web dashboard.
-
-> When a student pays part of a course fee, the next reminder shows only the remaining balance. Once the fee is paid in full, reminders stop.
-
-## Selected repositories
-
-| Project | What’s inside |
-| :--- | :--- |
-| [**Chat_app**](https://github.com/ShonazarovUz/Chat_app) | A chat application built with Laravel |
-| [**rent-laravel**](https://github.com/ShonazarovUz/rent-laravel) | A PHP and Laravel project for rentals |
-| [**docker-laravel**](https://github.com/ShonazarovUz/docker-laravel) | A Laravel development environment with a Dockerfile and Compose configuration |
-
-**Toolbox** &nbsp; `PHP` `Laravel` `Blade` `JavaScript` `Docker` `Git`
-
----
-
-**Have a project in mind?** &nbsp; [Email me ↗](mailto:shonazarovnasriddinuz@gmail.com)
+<h3 align="center">GitHub Stats</h3>
+<p align="center">
+  <img src="https://streak-stats.demolab.com?user=ShonazarovUz&amp;theme=tokyonight&amp;hide_border=true&amp;background=10132C&amp;ring=A889FF&amp;fire=69E8FF" width="86%" alt="Public contributions" />
+</p>
+<p align="center">
+  <a href="https://github.com/ShonazarovUz?tab=followers"><img src="https://img.shields.io/github/followers/ShonazarovUz?label=Followers&amp;style=for-the-badge&amp;color=bca1ff&amp;labelColor=181a38" alt="Followers" /></a>
+</p>
