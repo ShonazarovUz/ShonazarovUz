@@ -1,0 +1,83 @@
+name: Contribution snake
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 2 * * *'
+  push:
+    paths: ['.github/workflows/snake.yml']
+permissions:
+  contents: write
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Draw three years of public contributions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import datetime as dt, json, subprocess, pathlib, xml.etree.ElementTree as ET
+          today = dt.datetime.now(dt.timezone.utc).date()
+          query = '''query($start:DateTime!, $end:DateTime!){
+            user(login:"ShonazarovUz"){contributionsCollection(from:$start,to:$end){
+              contributionCalendar{weeks{contributionDays{date weekday contributionLevel}}}
+            }}
+          }'''
+          boards = []
+          for year in range(today.year-2,today.year+1):
+              last = min(today,dt.date(year,12,31))
+              raw = subprocess.check_output(['gh','api','graphql','-f','query='+query,'-f',f'start={year}-01-01T00:00:00Z','-f',f'end={last}T23:59:59Z'])
+              weeks = json.loads(raw)['data']['user']['contributionsCollection']['contributionCalendar']['weeks']
+              cells = {(x,d['weekday']):d['contributionLevel'] for x,w in enumerate(weeks) for d in w['contributionDays'] if d['date'].startswith(str(year)) and d['contributionLevel']!='NONE'}
+              if cells: boards.append((year,cells))
+          assert boards
+          colors = dict(zip(['FIRST_QUARTILE','SECOND_QUARTILE','THIRD_QUARTILE','FOURTH_QUARTILE'],['#11683f','#13a557','#38d879','#83ff96']))
+          out = ['<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1100" height="214" viewBox="0 0 1100 214">','<title>ShonazarovUz · GitHub contribution snake</title>', '<rect width="1100" height="214" rx="22" fill="#0c1028"/>']
+          add = out.append
+          route = 'M-10 59 H1070' + ''.join(f' v20 H{30 if y%2 else 1070}' for y in range(1,7)) + ' H1270'
+          add(f'<defs><path id="trail" d="{route}"/></defs>')
+          add('<style>text{font: bold 17px monospace;letter-spacing:2px;fill:#9ee8ff}@media(prefers-reduced-motion:reduce){.moving{display:none}.still{display:inline!important}}</style>')
+          add('<text x="23" y="31">CONTRIBUTION SNAKE</text>')
+          def tile(x,y,c,fx=''):
+              add(f'<rect x="{23+20*x}" y="{52+20*y}" rx="4" width="14" height="14" fill="{c}">{fx}</rect>')
+          for x in range(53):
+              for y in range(7): tile(x,y,'#202943')
+          n = len(boards)
+          duration = 19.1
+          for i,(year,cells) in enumerate(boards):
+              add(f'<g class="moving" opacity="{int(i==0)}">')
+              if n>1:
+                  times = ';'.join(str(k/n) for k in range(n+1))
+                  vals = ';'.join(str(int(k%n==i)) for k in range(n+1))
+                  add(f'<animate attributeName="opacity" calcMode="discrete" values="{vals}" keyTimes="{times}" dur="{duration*n}s" repeatCount="indefinite"/>')
+              add(f'<text x="1077" y="31" text-anchor="end">{year}</text>')
+              for (x,y),level in cells.items():
+                  step = 2 + 53*y + (52-x if y%2 else x)
+                  tile(x,y,colors[level],f'<animate attributeName="opacity" calcMode="discrete" values="1;0;1" keyTimes="0;{step/382};1" dur="{duration}s" repeatCount="indefinite"/>')
+              add('</g>')
+          add('<g class="still" style="display:none">')
+          for (x,y),level in boards[0][1].items(): tile(x,y,colors[level])
+          add('</g><g class="moving">')
+          for j,c in reversed(list(enumerate(['#adfcff','#6aeafa','#69d2ff','#80baff','#999eff','#ac8bff','#b784ff','#bf78ef']))):
+              r = 9-j*.46
+              add(f'<g transform="translate(0 0)"><animateMotion dur="{duration}s" begin="{-duration+j*.05}s" rotate="auto" repeatCount="indefinite"><mpath xlink:href="#trail"/></animateMotion>')
+              add(f'<rect x="{-r}" y="{-r}" width="{2*r}" height="{2*r}" rx="5" fill="{c}"/>')
+              if j==0:
+                  for eye in (-4,4): add(f'<circle cx="3" cy="{eye}" r="2" fill="#080f2c"/>')
+              add('</g>')
+          add('</g></svg>')
+          result = '\n'.join(out)
+          ET.fromstring(result)
+          pathlib.Path('snake.svg').write_text(result)
+          PY
+      - name: Save animation only when it changes
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- snake.svg
+          if ! git diff --cached --quiet; then
+            git commit -m 'Refresh contribution snake'
+            git push
+          fi
